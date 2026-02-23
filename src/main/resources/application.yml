@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: eventbridgex
+  datasource:
+    url: jdbc:postgresql://localhost:5432/eventbridgex
+    username: eventbridgex
+    password: eventbridgex
+    driver-class-name: org.postgresql.Driver
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      ack-mode: manual_immediate
+      concurrency: ${eventbridgex.kafka.concurrency}
+    consumer:
+      group-id: ${eventbridgex.kafka.consumer-group}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 50
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        isolation.level: read_committed
+        max.poll.interval.ms: 300000
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        max.in.flight.requests.per.connection: 1
+        enable.idempotence: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+    prometheus:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+eventbridgex:
+  admin-token: ${EVENTBRIDGEX_ADMIN_TOKEN:change-me}
+  admin:
+    rate-limit-per-minute: 60
+  kafka:
+    main-topic: eventbridgex.main
+    retry-topic: eventbridgex.retry
+    dlq-topic: eventbridgex.dlq
+    consumer-group: eventbridgex-consumer
+    concurrency: 3
+  retry:
+    max-attempts: 8
+    base-delay-ms: 500
+    max-delay-ms: 60000
+    jitter: 0.2
+  observability:
+    lag-refresh-ms: 15000
+  idempotency:
+    in-progress-timeout-ms: 300000

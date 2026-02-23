@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/eventbridgex
+    username: eventbridgex
+    password: eventbridgex
+  kafka:
+    bootstrap-servers: kafka:9092
+
+eventbridgex:
+  admin-token: ${EVENTBRIDGEX_ADMIN_TOKEN:change-me}
